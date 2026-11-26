@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config>
+  <value type="dict">
+    <greenhouse type="dict">
+      <name type="string">Теплица №1 — томаты</name>
+      <areaM type="number">144</areaM>
+      <diagonalM type="number">16.97056274847714</diagonalM>
+      <zones type="number">4</zones>
+      <sensors type="number">12</sensors>
+    </greenhouse>
+    <climate type="dict">
+      <temperature type="dict">
+        <day type="number">24</day>
+        <night type="number">18</night>
+        <delta type="number">6</delta>
+      </temperature>
+      <humidity type="dict">
+        <min type="number">60</min>
+        <max type="number">80</max>
+      </humidity>
+      <carbonPpm type="number">800</carbonPpm>
+    </climate>
+    <irrigation type="dict">
+      <litersPerM type="number">5</litersPerM>
+      <totalLiters type="number">720</totalLiters>
+      <schedule type="string">06:00, 18:00</schedule>
+      <sensorOffset type="number">-2</sensorOffset>
+    </irrigation>
+  </value>
+</config>

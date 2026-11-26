@@ -60,6 +60,21 @@ class XmlTest(unittest.TestCase):
         self.assertEqual(len(ET.fromstring(translate("# nothing"))), 0)
 
 
+class ExamplesTest(unittest.TestCase):
+    """Примеры из папки examples переводятся в сохранённый XML."""
+
+    def test_examples(self):
+        """Результат совпадает с examples/<имя>.xml."""
+        for name in ("web_server", "greenhouse"):
+            with self.subTest(example=name):
+                base = os.path.join(ROOT, "examples", name)
+                with open(base + ".conf", encoding="utf-8") as file:
+                    source = file.read()
+                with open(base + ".xml", encoding="utf-8") as file:
+                    expected = file.read().strip()
+                self.assertEqual(translate(source), expected)
+
+
 class CliTest(unittest.TestCase):
     """Консольная программа."""
 

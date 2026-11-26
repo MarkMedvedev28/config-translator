@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config>
+  <value type="dict">
+    <server type="dict">
+      <host type="string">shop.example.ru</host>
+      <port type="number">8080</port>
+      <adminPort type="number">8443</adminPort>
+      <workers type="number">4</workers>
+      <threads type="number">32</threads>
+    </server>
+    <database type="dict">
+      <url type="string">postgres://db.shop.example.ru</url>
+      <pool type="dict">
+        <min type="number">2</min>
+        <max type="number">20</max>
+      </pool>
+      <timeout type="number">30</timeout>
+    </database>
+    <cache type="dict">
+      <enabled type="number">1</enabled>
+      <sizeMb type="number">512</sizeMb>
+      <ttl type="number">3600</ttl>
+    </cache>
+    <logging type="dict">
+      <level type="string">INFO</level>
+      <format type="string">%time% [%level%] %message%</format>
+    </logging>
+  </value>
+</config>
