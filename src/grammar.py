@@ -7,11 +7,14 @@
 
 import pyparsing as pp
 
-from nodes import Dictionary, Entry
+from nodes import (Definition, Dictionary, Entry, Expression, Operator,
+                   Reference)
 
 NUMBER_PATTERN = r"[+-]?(?:[1-9][0-9]*|0)(?![0-9])"
 NAME_PATTERN = r"[a-zA-Z]+"
 STRING_PATTERN = r"q\((?P<text>[^)]*)\)"
+OPERATOR_PATTERN = r"sqrt(?:\(\))?(?![a-zA-Z])|[+*-]"
+SQRT = "sqrt"
 
 
 def make_number():
@@ -52,17 +55,61 @@ def make_dictionary(value, name):
     return dictionary
 
 
+def make_operator():
+    """Операция выражения: +, -, * или функция sqrt (sqrt())."""
+    operator = pp.Regex(OPERATOR_PATTERN).set_name("operator")
+
+    def to_node(text, loc, tokens):
+        """Создаёт узел операции; sqrt() приводится к sqrt."""
+        symbol = SQRT if tokens[0].startswith(SQRT) else tokens[0]
+        return Operator(symbol, pp.lineno(loc, text))
+
+    operator.set_parse_action(to_node)
+    return operator
+
+
+def make_expression(name):
+    """Константное выражение в постфиксной форме: ^{имя 1 +}.
+
+    Элементы — числа, строки, имена констант и операции. Число проверяется
+    первым, поэтому -5 — это число, а отдельный - — операция.
+    """
+    reference = name.copy().set_name("constant name")
+    reference.set_parse_action(
+        lambda text, loc, tokens: Reference(tokens[0], pp.lineno(loc, text)))
+    item = make_number() | make_string() | make_operator() | reference
+    expression = (pp.Suppress("^{") - pp.Group(pp.ZeroOrMore(item))
+                  - pp.Suppress("}")).set_name("expression ^{...}")
+    expression.set_parse_action(
+        lambda text, loc, tokens: Expression(list(tokens[0]),
+                                             pp.lineno(loc, text)))
+    return expression
+
+
+def make_definition(value, name):
+    """Объявление константы: (def имя значение)."""
+    definition = (pp.Suppress("(") + pp.Keyword("def").suppress() - name
+                  - value - pp.Suppress(")")).set_name("(def name value)")
+    definition.set_parse_action(
+        lambda text, loc, tokens: Definition(tokens[0], tokens[1],
+                                             pp.lineno(loc, text)))
+    return definition
+
+
 def build_grammar():
     """Строит грамматику всего файла конфигурации.
 
-    Файл — последовательность значений. Однострочные комментарии
-    (# до конца строки) пропускаются в любом месте.
+    Файл — последовательность объявлений констант и значений.
+    Значение — число, строка, словарь или константное выражение.
+    Однострочные комментарии (# до конца строки) пропускаются
+    в любом месте.
     """
     name = make_name()
     value = pp.Forward().set_name("value")
-    value <<= (make_number() | make_string()
-               | make_dictionary(value, name)).set_name("value")
-    program = pp.ZeroOrMore(~pp.StringEnd() - value) + pp.StringEnd()
+    value <<= (make_number() | make_string() | make_dictionary(value, name)
+               | make_expression(name)).set_name("value")
+    statement = make_definition(value, name) | value
+    program = pp.ZeroOrMore(~pp.StringEnd() - statement) + pp.StringEnd()
     program.ignore(pp.python_style_comment)
     return program
 
